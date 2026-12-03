@@ -3,161 +3,275 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>S Ghosh Academy - PDF Portal</title>
+  <title>PSC Clerkship — Protected PDF Viewer</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      user-select: none;
+    * {
+      box-sizing: border-box;
       -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
       -webkit-touch-callout: none;
     }
-    .box {
-      max-width: 440px;
-      margin: 60px auto;
-      background: #1e293b;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
     }
-    h2 { margin-top: 0; font-size: 20px; text-align: center; }
-    label { display: block; margin-top: 12px; font-size: 14px; color: #cbd5e1; }
-    input, select {
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1e293b, #0f172a);
+    }
+
+    .login-card {
       width: 100%;
-      padding: 11px 12px;
-      margin-top: 6px;
+      max-width: 440px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .login-card h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .login-card p.subtitle {
+      margin: 0 0 22px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 11px 13px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #0f172a;
-      color: #fff;
-      font-size: 15px;
+      color: #ffffff;
+      font-size: 14.5px;
+      outline: none;
     }
-    button {
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #38bdf8;
+    }
+
+    .btn-submit {
       width: 100%;
-      margin-top: 18px;
       padding: 12px;
       border: none;
       border-radius: 8px;
-      background: #2563eb;
-      color: #fff;
-      font-size: 16px;
-      font-weight: bold;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s ease;
     }
-    button:hover { background: #1d4ed8; }
-    .msg {
-      margin-top: 12px;
-      font-size: 14px;
+
+    .btn-submit:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      margin-top: 14px;
+      font-size: 13.5px;
       text-align: center;
-      color: #fca5a5;
       min-height: 20px;
+      color: #f87171;
+      line-height: 1.45;
     }
-    #viewerWrap {
+
+    .viewer-app {
       display: none;
-      padding: 12px;
+      min-height: 100vh;
+      flex-direction: column;
     }
-    .toolbar {
+
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 40;
       background: #1e293b;
-      padding: 10px 14px;
-      border-radius: 10px;
+      border-bottom: 1px solid #334155;
+      padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 10px;
     }
-    .toolbar select, .toolbar button {
-      width: auto;
-      margin: 0;
-      padding: 8px 12px;
-      font-size: 14px;
+
+    .user-badge {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      font-weight: 600;
     }
-    .page-box {
-      position: relative;
+
+    .controls {
       display: flex;
-      justify-content: center;
-      margin-bottom: 16px;
-    }
-    canvas.pdf-page {
-      max-width: 100%;
-      height: auto;
-      border-radius: 6px;
-      background: #fff;
-    }
-    .watermark-layer {
-      pointer-events: none;
-      position: absolute;
-      inset: 0;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(4, 1fr);
+      flex-wrap: wrap;
       align-items: center;
-      justify-items: center;
-      overflow: hidden;
+      gap: 8px;
     }
-    .wm-text {
-      color: rgba(15, 23, 42, 0.18);
-      font-size: 16px;
-      font-weight: bold;
-      transform: rotate(-28deg);
-      text-align: center;
-      padding: 10px;
+
+    .controls select,
+    .controls button {
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .blurred {
+
+    .controls button:hover {
+      background: #334155;
+    }
+
+    .pdf-container {
+      position: relative;
+      flex: 1;
+      padding: 20px 12px 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      transition: filter 0.15s ease;
+    }
+
+    .pdf-container.blurred {
       filter: blur(14px);
     }
+
+    .page-card {
+      position: relative;
+      background: #ffffff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      max-width: 100%;
+    }
+
+    .page-card canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .loading-box {
+      margin-top: 40px;
+      font-size: 15px;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
     @media print {
-      body { display: none !important; }
+      body {
+        display: none !important;
+      }
     }
   </style>
 </head>
-<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" ondragstart="return false;">
+<body>
+  <div class="login-wrapper" id="loginWrapper">
+    <div class="login-card">
+      <h2>PSC Clerkship Portal</h2>
+      <p class="subtitle">অনুমোদিত নাম ও ১০ সংখ্যার WhatsApp নম্বর দিয়ে PDF দেখুন</p>
 
-  <div class="box" id="loginBox">
-    <h2>PDF Access Portal</h2>
-    <label>তোমার সঠিক নাম</label>
-    <input type="text" id="studentName" placeholder="নিজের নাম লেখো" required />
+      <form id="authForm">
+        <div class="form-group">
+          <label for="studentName">আপনার নাম</label>
+          <input type="text" id="studentName" placeholder="পুরো নাম লিখুন" required autocomplete="off" />
+        </div>
 
-    <label>WhatsApp-এ ব্যবহৃত ১০ সংখ্যার নম্বর</label>
-    <input type="tel" id="studentPhone" placeholder="10 সংখ্যার মোবাইল নম্বর" maxlength="15" required />
+        <div class="form-group">
+          <label for="studentPhone">মোবাইল নম্বর (১০ ডিজিট)</label>
+          <input
+            type="tel"
+            id="studentPhone"
+            placeholder="যেমন: 9876543210"
+            maxlength="10"
+            pattern="[0-9]{10}"
+            required
+            autocomplete="off"
+          />
+        </div>
 
-    <label>কোন PDF খুলতে চাও?</label>
-    <select id="pdfSelect">
-      <option value="pdf1">Math psc suggestion</option>
-      <option value="pdf2">S Ghosh Academy - PSC Clerkship Math Full Suggestion</option>
-    </select>
+        <div class="form-group">
+          <label for="pdfSelect">PDF বেছে নিন</label>
+          <select id="pdfSelect">
+            <option value="pdf1">Math psc suggestion</option>
+            <option value="pdf2">S Ghosh Academy - PSC Clerkship Math Full Suggestion</option>
+            <option value="pdf3">WBPSC Clerkship English — 200 High-Probability Questions</option>
+          </select>
+        </div>
 
-    <button id="loginBtn" onclick="verifyAndOpen()">PDF খোলো</button>
-    <div class="msg" id="statusMsg"></div>
+        <button type="submit" class="btn-submit" id="submitBtn">PDF খোলো</button>
+        <div class="status-msg" id="statusMsg"></div>
+      </form>
+    </div>
   </div>
 
-  <div id="viewerWrap">
-    <div class="toolbar">
-      <div id="studentInfo"></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <select id="topPdfSelect" onchange="switchPdfFromTop(this.value)">
+  <div class="viewer-app" id="viewerApp">
+    <div class="topbar">
+      <div class="user-badge" id="userBadge"></div>
+      <div class="controls">
+        <select id="topPdfSelect">
           <option value="pdf1">Math psc suggestion</option>
           <option value="pdf2">S Ghosh Academy - PSC Clerkship Math Full Suggestion</option>
+          <option value="pdf3">WBPSC Clerkship English — 200 High-Probability Questions</option>
         </select>
-        <button onclick="changeZoom(-0.2)">Zoom -</button>
-        <button onclick="changeZoom(0.2)">Zoom +</button>
+        <button type="button" id="zoomOutBtn">Zoom -</button>
+        <button type="button" id="zoomInBtn">Zoom +</button>
+        <button type="button" id="logoutBtn">লগআউট</button>
       </div>
     </div>
-    <div id="pagesContainer"></div>
+
+    <div class="pdf-container" id="pdfContainer">
+      <div class="loading-box" id="loadingBox">PDF লোড হচ্ছে...</div>
+    </div>
   </div>
 
   <script>
-    const SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwj4ii5suq3eTC-GoYwOpqhZLiUiaSt_n_Grh3XdcJrMtBlMvEZoDF4bqYSvHKLoCg2/exec";
+    const AUTH_API_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
 
-    // এখানে GitHub-এ তোমার আপলোড করা PDF দুটোর আসল নাম বসিয়ে দাও
     const PDF_FILES = {
       pdf1: {
         title: "Math psc suggestion",
@@ -166,192 +280,226 @@
       pdf2: {
         title: "S Ghosh Academy - PSC Clerkship Math Full Suggestion",
         url: "S Ghosh Academy - PSC Clerkship Math Full Suggestion.pdf"
+      },
+      pdf3: {
+        title: "WBPSC Clerkship English — 200 High-Probability Questions",
+        url: "WBPSC Clerkship English — 200 High-Probability Questions.pdf"
       }
     };
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    let pdfDoc = null;
-    let currentScale = 1.2;
-    let currentPdfKey = "pdf1";
-    let verifiedUser = { name: "", phone: "" };
+    let currentUser = null;
+    let currentPdfDoc = null;
+    let currentScale = 1.25;
+    let activePdfKey = "pdf1";
 
-    function cleanPhone(val) {
-      const digits = String(val || "").replace(/\D/g, "");
-      return digits.length > 10 ? digits.slice(-10) : digits;
-    }
+    const loginWrapper = document.getElementById("loginWrapper");
+    const viewerApp = document.getElementById("viewerApp");
+    const authForm = document.getElementById("authForm");
+    const studentNameInput = document.getElementById("studentName");
+    const studentPhoneInput = document.getElementById("studentPhone");
+    const pdfSelect = document.getElementById("pdfSelect");
+    const topPdfSelect = document.getElementById("topPdfSelect");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const userBadge = document.getElementById("userBadge");
+    const pdfContainer = document.getElementById("pdfContainer");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
 
-    function getDeviceType() {
-      return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "Mobile" : "Desktop/Web";
-    }
+    function sendLog(eventType, detail = "") {
+      if (!AUTH_API_URL || AUTH_API_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) return;
+      const payload = JSON.stringify({
+        action: "log",
+        name: currentUser ? currentUser.name : studentNameInput.value.trim(),
+        phone: currentUser ? currentUser.phone : studentPhoneInput.value.trim(),
+        pdfKey: activePdfKey,
+        event: eventType,
+        detail: detail,
+        timestamp: new Date().toISOString()
+      });
 
-    function sendSecurityLog(statusText) {
-      const pdfTitle = PDF_FILES[currentPdfKey] ? PDF_FILES[currentPdfKey].title : "PDF";
-      if (verifiedUser.phone) {
-        navigator.sendBeacon(
-          SHEET_WEB_APP_URL,
-          JSON.stringify({
-            name: verifiedUser.name,
-            phone: verifiedUser.phone,
-            status: statusText,
-            pdf: pdfTitle,
-            device: getDeviceType()
-          })
-        );
-      }
-    }
-
-    async function verifyAndOpen() {
-      const nameInput = document.getElementById("studentName").value.trim();
-      const phoneClean = cleanPhone(document.getElementById("studentPhone").value);
-      const selectedKey = document.getElementById("pdfSelect").value;
-      const msgEl = document.getElementById("statusMsg");
-      const btnEl = document.getElementById("loginBtn");
-
-      if (!nameInput) {
-        msgEl.textContent = "দয়া করে নিজের সঠিক নাম লেখো।";
-        return;
-      }
-      if (phoneClean.length !== 10) {
-        msgEl.textContent = "দয়া করে সঠিক ১০ সংখ্যার মোবাইল নম্বর লেখো।";
-        return;
-      }
-
-      currentPdfKey = selectedKey;
-      const pdfInfo = PDF_FILES[currentPdfKey];
-
-      btnEl.disabled = true;
-      btnEl.textContent = "যাচাই হচ্ছে...";
-      msgEl.textContent = "";
-
-      try {
-        const url = `${SHEET_WEB_APP_URL}?name=${encodeURIComponent(nameInput)}&phone=${encodeURIComponent(phoneClean)}&pdf=${encodeURIComponent(pdfInfo.title)}&device=${encodeURIComponent(getDeviceType())}`;
-        const res = await fetch(url);
-        const data = await res.json();
-
-        if (data.allowed) {
-          verifiedUser = {
-            name: data.name || nameInput,
-            phone: data.phone || phoneClean
-          };
-          document.getElementById("loginBox").style.display = "none";
-          document.getElementById("viewerWrap").style.display = "block";
-          document.getElementById("topPdfSelect").value = currentPdfKey;
-          document.getElementById("studentInfo").textContent =
-            `${verifiedUser.name} (${verifiedUser.phone})`;
-          await loadPdf(pdfInfo.url);
-        } else {
-          msgEl.textContent = data.message || "এই নম্বরটি অনুমোদিত তালিকায় নেই।";
-        }
-      } catch (err) {
-        msgEl.textContent = "সার্ভারের সাথে সংযোগ করতে সমস্যা হচ্ছে। আবার চেষ্টা করো।";
-      } finally {
-        btnEl.disabled = false;
-        btnEl.textContent = "PDF খোলো";
-      }
-    }
-
-    async function switchPdfFromTop(newKey) {
-      if (!PDF_FILES[newKey]) return;
-      currentPdfKey = newKey;
-      const pdfInfo = PDF_FILES[currentPdfKey];
-      sendSecurityLog("SWITCHED_PDF");
-      await loadPdf(pdfInfo.url);
-    }
-
-    async function loadPdf(pdfUrl) {
-      const container = document.getElementById("pagesContainer");
-      container.innerHTML = "<p style='text-align:center;'>PDF লোড হচ্ছে...</p>";
-      pdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
-      await renderAllPages();
-    }
-
-    async function renderAllPages() {
-      const container = document.getElementById("pagesContainer");
-      container.innerHTML = "";
-
-      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-        const page = await pdfDoc.getPage(pageNum);
-        const viewport = page.getViewport({ scale: currentScale });
-
-        const pageBox = document.createElement("div");
-        pageBox.className = "page-box";
-
-        const canvas = document.createElement("canvas");
-        canvas.className = "pdf-page";
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-
-        const ctx = canvas.getContext("2d");
-        await page.render({ canvasContext: ctx, viewport }).promise;
-
-        const wmLayer = document.createElement("div");
-        wmLayer.className = "watermark-layer";
-        for (let i = 0; i < 8; i++) {
-          const wm = document.createElement("div");
-          wm.className = "wm-text";
-          wm.textContent = `${verifiedUser.name} • ${verifiedUser.phone}`;
-          wmLayer.appendChild(wm);
-        }
-
-        pageBox.appendChild(canvas);
-        pageBox.appendChild(wmLayer);
-        container.appendChild(pageBox);
-      }
-    }
-
-    async function changeZoom(delta) {
-      if (!pdfDoc) return;
-      currentScale = Math.max(0.7, Math.min(2.5, Number((currentScale + delta).toFixed(1))));
-      await renderAllPages();
-    }
-
-    function applyBlurState(shouldBlur, logEventName) {
-      const wrap = document.getElementById("viewerWrap");
-      if (!wrap || wrap.style.display !== "block") return;
-      if (shouldBlur) {
-        wrap.classList.add("blurred");
-        if (logEventName) sendSecurityLog(logEventName);
+      if (navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: "text/plain;charset=UTF-8" });
+        navigator.sendBeacon(AUTH_API_URL, blob);
       } else {
-        wrap.classList.remove("blurred");
+        fetch(AUTH_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: payload
+        }).catch(() => {});
+      }
+    }
+
+    function setBlurState(shouldBlur, reason = "") {
+      if (!currentUser) return;
+      if (shouldBlur) {
+        pdfContainer.classList.add("blurred");
+        if (reason) sendLog("blur_triggered", reason);
+      } else {
+        pdfContainer.classList.remove("blurred");
       }
     }
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
-        applyBlurState(true, "TAB_SWITCH");
+        setBlurState(true, "tab_hidden");
       } else {
-        applyBlurState(false, null);
+        setBlurState(false);
       }
     });
 
     window.addEventListener("blur", () => {
-      applyBlurState(true, "WINDOW_BLUR");
+      setBlurState(true, "window_blur");
     });
 
     window.addEventListener("focus", () => {
-      if (!document.hidden) {
-        applyBlurState(false, null);
+      setBlurState(false);
+    });
+
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    document.addEventListener("copy", (e) => {
+      e.preventDefault();
+      sendLog("blocked_copy");
+    });
+    document.addEventListener("cut", (e) => e.preventDefault());
+    document.addEventListener("dragstart", (e) => e.preventDefault());
+
+    document.addEventListener("keydown", (e) => {
+      const key = e.key.toLowerCase();
+      if (
+        e.key === "PrintScreen" ||
+        (e.ctrlKey && ["c", "x", "s", "p", "u"].includes(key)) ||
+        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+        e.key === "F12"
+      ) {
+        e.preventDefault();
+        sendLog("blocked_shortcut", key);
       }
     });
 
-    document.addEventListener("keydown", (e) => {
-      const key = (e.key || "").toLowerCase();
-      if (
-        key === "printscreen" ||
-        (e.ctrlKey && ["p", "s", "u"].includes(key)) ||
-        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(key)) ||
-        key === "f12"
-      ) {
-        e.preventDefault();
-        applyBlurState(true, "BLOCKED_SHORTCUT_" + key.toUpperCase());
-        setTimeout(() => {
-          if (!document.hidden && document.hasFocus()) {
-            applyBlurState(false, null);
-          }
-        }, 1500);
+    async function renderAllPages() {
+      if (!currentPdfDoc) return;
+      pdfContainer.innerHTML = `<div class="loading-box">পাতাগুলো সাজানো হচ্ছে...</div>`;
+
+      const frag = document.createDocumentFragment();
+      for (let pageNum = 1; pageNum <= currentPdfDoc.numPages; pageNum++) {
+        const page = await currentPdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: currentScale });
+
+        const pageCard = document.createElement("div");
+        pageCard.className = "page-card";
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({
+          canvasContext: ctx,
+          viewport: viewport
+        }).promise;
+
+        pageCard.appendChild(canvas);
+        frag.appendChild(pageCard);
       }
+
+      pdfContainer.innerHTML = "";
+      pdfContainer.appendChild(frag);
+    }
+
+    async function loadSelectedPdf(pdfKey) {
+      const config = PDF_FILES[pdfKey];
+      if (!config) return;
+      activePdfKey = pdfKey;
+      pdfSelect.value = pdfKey;
+      topPdfSelect.value = pdfKey;
+
+      pdfContainer.innerHTML = `<div class="loading-box">"${config.title}" লোড হচ্ছে...</div>`;
+      sendLog("open_pdf", config.title);
+
+      try {
+        const encodedUrl = encodeURI(config.url);
+        const loadingTask = pdfjsLib.getDocument(encodedUrl);
+        currentPdfDoc = await loadingTask.promise;
+        await renderAllPages();
+      } catch (err) {
+        pdfContainer.innerHTML = `<div class="loading-box">PDF লোড করা যায়নি। ফাইলের নাম ও লিঙ্ক যাচাই করুন।</div>`;
+      }
+    }
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = "";
+
+      const name = studentNameInput.value.trim();
+      const phone = studentPhoneInput.value.trim();
+      const selectedKey = pdfSelect.value;
+
+      if (!name || !/^\d{10}$/.test(phone)) {
+        statusMsg.textContent = "সঠিক নাম এবং ১০ সংখ্যার মোবাইল নম্বর দিন।";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "যাচাই করা হচ্ছে...";
+
+      try {
+        const url = new URL(AUTH_API_URL);
+        url.searchParams.set("name", name);
+        url.searchParams.set("phone", phone);
+
+        const res = await fetch(url.toString(), { method: "GET" });
+        const data = await res.json();
+
+        if (data && data.authorized === true) {
+          currentUser = { name, phone };
+          userBadge.textContent = `${name} (${phone})`;
+          loginWrapper.style.display = "none";
+          viewerApp.style.display = "flex";
+          sendLog("login_success");
+          await loadSelectedPdf(selectedKey);
+        } else {
+          statusMsg.textContent = (data && data.message) || "আপনার নাম বা নম্বর অনুমোদিত তালিকায় নেই।";
+          sendLog("login_failed");
+        }
+      } catch (err) {
+        statusMsg.textContent = "সার্ভারে সংযোগ করা যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "PDF খোলো";
+      }
+    });
+
+    topPdfSelect.addEventListener("change", (e) => {
+      loadSelectedPdf(e.target.value);
+    });
+
+    zoomInBtn.addEventListener("click", () => {
+      if (currentScale < 2.2) {
+        currentScale = Number((currentScale + 0.2).toFixed(2));
+        renderAllPages();
+      }
+    });
+
+    zoomOutBtn.addEventListener("click", () => {
+      if (currentScale > 0.75) {
+        currentScale = Number((currentScale - 0.2).toFixed(2));
+        renderAllPages();
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      sendLog("logout");
+      currentUser = null;
+      currentPdfDoc = null;
+      viewerApp.style.display = "none";
+      loginWrapper.style.display = "flex";
+      pdfContainer.innerHTML = "";
     });
   </script>
 </body>
