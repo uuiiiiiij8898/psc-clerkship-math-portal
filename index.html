@@ -213,7 +213,7 @@
   <div class="login-wrapper" id="loginWrapper">
     <div class="login-card">
       <h2>PSC Clerkship Portal</h2>
-      <p class="subtitle">অনুমোদিত নাম ও ১০ সংখ্যার WhatsApp নম্বর দিয়ে PDF দেখুন</p>
+      <p class="subtitle">অনুমোদিত নাম ও ১০ সংখ্যার WhatsApp নম্বর দিয়ে PDF দেখুন</p>
 
       <form id="authForm">
         <div class="form-group">
@@ -270,7 +270,7 @@
   </div>
 
   <script>
-   const AUTH_API_URL = "https://script.google.com/macros/s/AKfycbwj4ii5suq3eTC-GoYwOpqhZLiUiaSt_n_Grh3XdcJrMtBlMvEZoDF4bqYSvHKLoCg2/exec";
+    const AUTH_API_URL = "https://script.google.com/macros/s/AKfycbwj4ii5suq3eTC-GoYwOpqhZLiUiaSt_n_Grh3XdcJrMtBlMvEZoDF4bqYSvHKLoCg2/exec";
     const PDF_FILES = {
       pdf1: {
         title: "Math psc suggestion",
@@ -427,7 +427,7 @@
         currentPdfDoc = await loadingTask.promise;
         await renderAllPages();
       } catch (err) {
-        pdfContainer.innerHTML = `<div class="loading-box">PDF লোড করা যায়নি। ফাইলের নাম ও লিঙ্ক যাচাই করুন।</div>`;
+        pdfContainer.innerHTML = `<div class="loading-box">PDF লোড করা যায়নি। ফাইলের নাম ও লিঙ্ক যাচাই করুন।</div>`;
       }
     }
 
@@ -463,7 +463,7 @@
           sendLog("login_success");
           await loadSelectedPdf(selectedKey);
         } else {
-          statusMsg.textContent = (data && data.message) || "আপনার নাম বা নম্বর অনুমোদিত তালিকায় নেই।";
+          statusMsg.textContent = (data && data.message) || "আপনার নাম বা নম্বর অনুমোদিত তালিকায় নেই।";
           sendLog("login_failed");
         }
       } catch (err) {
