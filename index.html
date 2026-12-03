@@ -213,12 +213,12 @@
   <div class="login-wrapper" id="loginWrapper">
     <div class="login-card">
       <h2>PSC Clerkship Portal</h2>
-      <p class="subtitle">অনুমোদিত নাম ও ১০ সংখ্যার WhatsApp নম্বর দিয়ে PDF দেখুন</p>
+      <p class="subtitle">অনুমোদিত ১০ সংখ্যার WhatsApp নম্বর দিয়ে PDF দেখুন</p>
 
       <form id="authForm">
         <div class="form-group">
           <label for="studentName">আপনার নাম</label>
-          <input type="text" id="studentName" placeholder="পুরো নাম লিখুন" required autocomplete="off" />
+          <input type="text" id="studentName" placeholder="নাম লিখুন" required autocomplete="off" />
         </div>
 
         <div class="form-group">
@@ -270,7 +270,7 @@
   </div>
 
   <script>
-    const AUTH_API_URL = "https://script.google.com/macros/s/AKfycbwj4ii5suq3eTC-GoYwOpqhZLiUiaSt_n_Grh3XdcJrMtBlMvEZoDF4bqYSvHKLoCg2/exec";
+    const AUTH_API_URL = "https://script.google.com/macros/s/AKfycbwVOhO184sJtTVHhamaJYPp_bo6FB-Th9NlQv8Wcr88mIUGWnJaa1ZLL7Ql_re9G0K3/exec";
     const PDF_FILES = {
       pdf1: {
         title: "Math psc suggestion",
@@ -455,7 +455,7 @@
         const res = await fetch(url.toString(), { method: "GET" });
         const data = await res.json();
 
-        if (data && data.authorized === true) {
+        if (data && (data.authorized === true || data.allowed === true)) {
           currentUser = { name, phone };
           userBadge.textContent = `${name} (${phone})`;
           loginWrapper.style.display = "none";
@@ -463,7 +463,7 @@
           sendLog("login_success");
           await loadSelectedPdf(selectedKey);
         } else {
-          statusMsg.textContent = (data && data.message) || "আপনার নাম বা নম্বর অনুমোদিত তালিকায় নেই।";
+          statusMsg.textContent = (data && data.message) || "আপনার নম্বরটি অনুমোদিত তালিকায় নেই।";
           sendLog("login_failed");
         }
       } catch (err) {
